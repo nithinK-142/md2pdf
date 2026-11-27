@@ -1,0 +1,19 @@
+[project]
+name = "md2pdf"
+version = "0.1.0"
+description = "Convert Markdown files into styled PDFs with customizable themes"
+readme = "README.md"
+authors = [
+    { name = "nithinK-142" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "click>=8.5.1",
+]
+
+[project.scripts]
+md2pdf = "md2pdf:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
