@@ -1,0 +1,85 @@
+% Colors are substituted from palette.toml.
+\usepackage{xcolor}
+\usepackage{pagecolor}
+\usepackage{framed}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{microtype}
+
+\definecolor{PageBG}{HTML}{$page_bg}
+\definecolor{PanelBG}{HTML}{$panel_bg}
+\definecolor{AltRow}{HTML}{$alt_row}
+\definecolor{BodyText}{HTML}{$body_text}
+\definecolor{MutedText}{HTML}{$muted_text}
+\definecolor{RuleColor}{HTML}{$rule_color}
+\definecolor{LinkText}{HTML}{$link_text}
+\colorlet{shadecolor}{PanelBG}
+
+\pagecolor{PageBG}
+\color{BodyText}
+\arrayrulecolor{RuleColor}
+\rowcolors{1}{PanelBG}{AltRow}
+\setlength{\arrayrulewidth}{0.4pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.30}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt plus 1.5pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+
+\AtBeginDocument{\RaggedRight\setstretch{1.38}\hyphenpenalty=10000\exhyphenpenalty=10000}
+
+\renewcommand{\tightlist}{%
+  \setlength{\itemsep}{4pt}%
+  \setlength{\parskip}{2pt}%
+  \setlength{\parsep}{2pt}%
+  \setlength{\topsep}{6pt}%
+}
+\setlist[itemize]{leftmargin=1.35em,itemsep=4pt,topsep=6pt,parsep=2pt}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=4pt,topsep=6pt,parsep=2pt}
+
+\titleformat{\section}{\hyphenpenalty=10000\exhyphenpenalty=10000\fontsize{16.5}{20}\selectfont\bfseries\color{BodyText}}{}{0pt}{}[\color{RuleColor}\titlerule]
+\titleformat{\subsection}{\hyphenpenalty=10000\exhyphenpenalty=10000\fontsize{14.5}{18}\selectfont\bfseries\color{BodyText}}{}{0pt}{}
+\titleformat{\subsubsection}{\hyphenpenalty=10000\exhyphenpenalty=10000\fontsize{12}{15}\selectfont\bfseries\color{BodyText}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{26pt}{12pt}
+\titlespacing*{\subsection}{0pt}{20pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{15pt}{6pt}
+
+\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{10\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{14\baselineskip}}{}{}
+
+\makeatletter
+\@ifundefined{Shaded}{%
+  \newenvironment{Shaded}{\begin{snugshade}\small\color{BodyText}}{\end{snugshade}\color{BodyText}}%
+}{%
+  \renewenvironment{Shaded}{\begin{snugshade}\small\color{BodyText}\setstretch{1.18}}{\end{snugshade}\color{BodyText}}%
+}
+\makeatother
+\AtBeginDocument{\AfterEndEnvironment{Shaded}{\color{BodyText}}}
+\setlength{\FrameSep}{9pt}
+\setlength{\OuterFrameSep}{0pt}
+
+\AtBeginEnvironment{longtable}{\small\setstretch{1.20}}
+\setlength{\LTpre}{10pt}
+\setlength{\LTpost}{12pt}
+
+\AtBeginDocument{\hypersetup{
+  linkcolor=LinkText,
+  urlcolor=LinkText,
+  citecolor=LinkText,
+  filecolor=LinkText
+}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\textcolor{MutedText}{\small\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\footskip}{21pt}
