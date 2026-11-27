@@ -1,0 +1,25 @@
+# colors accept six-digit hex values, with or without '#'.
+# highlight_style controls syntax highlighting in code blocks.
+# Available styles are provided by Pandoc's Skylighting engine.
+# zenburn  = muted dark colors
+# pygments = light-friendly colors
+
+[dark]
+page_bg = "0D1117"
+panel_bg = "161B22"
+alt_row = "0F141B"
+body_text = "E6EDF3"
+muted_text = "8B949E"
+rule_color = "30363D"
+link_text = "C9D1D9"
+highlight_style = "zenburn"
+
+[light]
+page_bg = "FFFFFF"
+panel_bg = "F6F8FA"
+alt_row = "EEF1F4"
+body_text = "1F2328"
+muted_text = "656D76"
+rule_color = "D1D9E0"
+link_text = "30363D"
+highlight_style = "pygments"
