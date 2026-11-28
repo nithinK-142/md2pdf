@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-md2pdf = "md2pdf:main"
+md2pdf = "md2pdf.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
