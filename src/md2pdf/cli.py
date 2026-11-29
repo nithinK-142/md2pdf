@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from .worker import process_markdown
 import click
 
 
@@ -47,5 +47,7 @@ def main(
     theme: str,
     rebuild: bool,
 ) -> None:
-    """Convert Markdown files to PDF."""
-    pass
+    try:
+        process_markdown(source.resolve(), destination.resolve(), theme)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
