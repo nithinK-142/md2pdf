@@ -1,7 +1,10 @@
-from pathlib import Path
-from .worker import process_markdown
 import click
+from pathlib import Path
+from .config import load_config
+from .docker import run
 
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 @click.command(
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -38,16 +41,29 @@ import click
     default="dark",
     show_default=True,
     metavar="NAME",
-    help="Theme from palette.toml.",
+    help="Theme defined in palette.toml.",
 )
-@click.option("--rebuild", is_flag=True, help="Rebuild the Docker image before converting.")
+@click.option(
+    "--rebuild",
+    is_flag=True,
+    help="Rebuild the Docker image before converting."
+)
 def main(
     source: Path,
     destination: Path,
     theme: str,
     rebuild: bool,
 ) -> None:
+    source = source.expanduser().resolve()
+    destination = destination.expanduser().resolve()
+
     try:
-        process_markdown(source.resolve(), destination.resolve(), theme)
+        load_config(PROJECT_ROOT, theme)
+
+        if destination.exists() and not destination.is_dir():
+            raise ValueError(f"Output is not a directory: {destination}")
+
+        destination.mkdir(parents=True, exist_ok=True)
+        run(source, destination, theme, rebuild)
     except (OSError, RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc

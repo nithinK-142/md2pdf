@@ -1,3 +1,4 @@
+import argparse
 import codecs
 import shutil
 import subprocess
@@ -196,3 +197,23 @@ def process_markdown(
 
     print(f"\nCompleted: {converted} converted, {skipped} skipped.")
 
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Convert Markdown files to PDF.")
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--theme", default="dark")
+    args = parser.parse_args()
+
+    try:
+        process_markdown(
+            args.input.resolve(),
+            args.output.resolve(),
+            args.theme,
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.exit(1, f"Error: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
