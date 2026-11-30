@@ -1,3 +1,4 @@
+import os
 import click
 from pathlib import Path
 from .docker import run
@@ -12,10 +13,10 @@ from .docker import run
     "source",
     required=True,
     type=click.Path(
-        exists=True,
+        exists=False,
         file_okay=True,
         dir_okay=True,
-        readable=True,
+        readable=False,
         path_type=Path,
     ),
     metavar="PATH",
@@ -55,6 +56,15 @@ def main(
     destination = destination.expanduser().resolve()
 
     try:
+        if not source.exists():
+            path_type = (
+                "file" if source.suffix.lower() in {".md", ".markdown"} else "directory"
+            )
+            raise ValueError(f"Input {path_type} does not exist: {source}")
+
+        if not os.access(source, os.R_OK):
+            raise ValueError(f"Input is not readable: {source}")
+
         if destination.exists() and not destination.is_dir():
             raise ValueError(f"Output is not a directory: {destination}")
 

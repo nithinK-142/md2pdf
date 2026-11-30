@@ -2,6 +2,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from .worker import collect_markdown
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,7 @@ def _build_image(rebuild: bool) -> None:
 
 
 def run(source: Path, destination: Path, theme: str, rebuild: bool) -> None:
+    collect_markdown(source)
     _check_docker()
     _build_image(rebuild)
 
