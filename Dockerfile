@@ -19,6 +19,7 @@ RUN apt-get install -y --no-install-recommends \
     lmodern \
     texlive-latex-recommended \
     texlive-latex-extra \
+    texlive-plain-generic \
     texlive-fonts-recommended \
     texlive-xetex
 
@@ -43,8 +44,8 @@ COPY src/ ./src/
 # Install application and Python dependencies
 RUN pip install --no-cache-dir .
 
-# Copy runtime configuration and LaTeX template
-COPY palette.toml template.tex ./
+# Copy runtime configuration, LaTeX template and Lua layout
+COPY palette.toml template.tex layout.lua ./
 
 # Start the worker module
 ENTRYPOINT ["python", "-m", "md2pdf.worker"]

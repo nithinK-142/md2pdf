@@ -70,6 +70,8 @@ def run(source: Path, destination: Path, theme: str, rebuild: bool) -> None:
             f"{PROJECT_ROOT / 'palette.toml'}:/app/palette.toml:ro",
             "--volume",
             f"{PROJECT_ROOT / 'template.tex'}:/app/template.tex:ro",
+            "--volume",
+            f"{PROJECT_ROOT / 'layout.lua'}:/app/layout.lua:ro",
             IMAGE,
             "--input",
             container_input,

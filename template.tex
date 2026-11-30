@@ -26,6 +26,12 @@
 \usepackage{needspace}
 \usepackage{etoolbox}
 \usepackage{microtype}
+% Underline and strikethrough
+\usepackage[normalem]{ulem}
+\usepackage{fvextra}
+
+% Code block wrapping
+\fvset{breaklines,breakanywhere,breaknonspaceingroup,formatcom={\hyphenpenalty=50\exhyphenpenalty=50\lefthyphenmin=62\righthyphenmin=62}}
 
 \definecolor{PageBG}{HTML}{$page_bg}
 \definecolor{PanelBG}{HTML}{$panel_bg}
@@ -64,10 +70,6 @@
 \titlespacing*{\section}{0pt}{26pt}{12pt}
 \titlespacing*{\subsection}{0pt}{20pt}{8pt}
 \titlespacing*{\subsubsection}{0pt}{15pt}{6pt}
-
-\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
-\pretocmd{\subsection}{\Needspace{10\baselineskip}}{}{}
-\pretocmd{\subsubsection}{\Needspace{14\baselineskip}}{}{}
 
 \makeatletter
 \@ifundefined{Shaded}{%
