@@ -23,7 +23,7 @@ BINARY_SIGNATURES = {
     b"SQLite format 3": "SQLite database",
 }
 
-def collect_markdown(source: Path) -> list[Path]:
+def collect_markdown(source: Path, recursive: bool = False) -> list[Path]:
     if source.is_file():
         if source.suffix.lower() not in MARKDOWN_EXTENSIONS:
             raise ValueError(f"Input must be a Markdown file: {source}")
@@ -32,18 +32,22 @@ def collect_markdown(source: Path) -> list[Path]:
     if not source.is_dir():
         raise ValueError(f"Input path does not exist: {source}")
 
+    paths = source.rglob("*") if recursive else source.iterdir()
     files = sorted(
         path
-        for path in source.iterdir()
+        for path in paths
         if path.is_file() and path.suffix.lower() in MARKDOWN_EXTENSIONS
     )
 
     if not files:
         raise ValueError(f"No Markdown files found in: {source}")
 
-    names = [f"{path.stem}.pdf" for path in files]
-    if len(names) != len({name.casefold() for name in names}):
-        raise ValueError("Input files have duplicate names and would overwrite the same PDF.")
+    output_names = [
+        str(path.relative_to(source).with_suffix(".pdf")).casefold()
+        for path in files
+    ]
+    if len(output_names) != len(set(output_names)):
+        raise ValueError("Input files map to duplicate PDF output paths.")
 
     return files
 
@@ -152,11 +156,12 @@ def render_pdf(
 
 
 def process_markdown(
-    source: Path, 
-    destination: Path, 
+    source: Path,
+    destination: Path,
     theme: str,
+    recursive: bool = False,
 ) -> None:
-    files = collect_markdown(source)
+    files = collect_markdown(source, recursive)
 
     valid_files = []
     skipped = 0
@@ -180,16 +185,20 @@ def process_markdown(
     palette, header = load_config(PROJECT_ROOT, theme)
     destination.mkdir(parents=True, exist_ok=True)
 
+    source_root = source if source.is_dir() else source.parent
+
     for markdown_file in valid_files:
+        relative_directory = markdown_file.parent.relative_to(source_root)
+        output_directory = destination / relative_directory
+        output_path = output_directory / f"{markdown_file.stem}.pdf"
+
         print(f"Converting {markdown_file.name}...", flush=True)
 
         try:
-            render_pdf(markdown_file, destination, palette, header)
+            output_directory.mkdir(parents=True, exist_ok=True)
+            render_pdf(markdown_file, output_directory, palette, header)
 
-            print(
-                f"Created {destination / (markdown_file.stem + '.pdf')}",
-                flush=True,
-            )
+            print(f"Created {output_path}", flush=True)
             converted += 1
 
         except RuntimeError as exc:
@@ -204,6 +213,7 @@ def main() -> None:
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--theme", default="dark")
+    parser.add_argument("--recursive", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -211,6 +221,7 @@ def main() -> None:
             args.input.resolve(),
             args.output.resolve(),
             args.theme,
+            args.recursive,
         )
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(1, f"Error: {exc}\n")

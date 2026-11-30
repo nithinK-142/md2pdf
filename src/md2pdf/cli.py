@@ -42,14 +42,20 @@ from .docker import run
     help="Theme defined in palette.toml.",
 )
 @click.option(
+    "--recursive",
+    is_flag=True,
+    help="Include Markdown files in subdirectories.",
+)
+@click.option(
     "--rebuild",
     is_flag=True,
-    help="Rebuild the Docker image before converting."
+    help="Rebuild the Docker image before converting.",
 )
 def main(
     source: Path,
     destination: Path,
     theme: str,
+    recursive: bool,
     rebuild: bool,
 ) -> None:
     source = source.expanduser().resolve()
@@ -69,6 +75,6 @@ def main(
             raise ValueError(f"Output is not a directory: {destination}")
 
         destination.mkdir(parents=True, exist_ok=True)
-        run(source, destination, theme, rebuild)
+        run(source, destination, theme, rebuild, recursive=recursive)
     except (OSError, RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc

@@ -43,8 +43,14 @@ def _build_image(rebuild: bool) -> None:
         _run(["docker", "build", "--tag", IMAGE, str(PROJECT_ROOT)])
 
 
-def run(source: Path, destination: Path, theme: str, rebuild: bool) -> None:
-    collect_markdown(source)
+def run(
+    source: Path,
+    destination: Path,
+    theme: str,
+    rebuild: bool,
+    recursive: bool = False,
+) -> None:
+    collect_markdown(source, recursive)
     _check_docker()
     _build_image(rebuild)
 
@@ -83,5 +89,8 @@ def run(source: Path, destination: Path, theme: str, rebuild: bool) -> None:
             theme,
         ]
     )
+
+    if recursive:
+        command.append("--recursive")
 
     _run(command)
