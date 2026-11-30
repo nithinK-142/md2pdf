@@ -160,6 +160,7 @@ def process_markdown(
     destination: Path,
     theme: str,
     recursive: bool = False,
+    overwrite: bool = False,
 ) -> None:
     files = collect_markdown(source, recursive)
 
@@ -180,18 +181,33 @@ def process_markdown(
         print(f"\nCompleted: 0 converted, {skipped} skipped.")
         return
 
-    check_dependencies()
-
-    palette, header = load_config(PROJECT_ROOT, theme)
-    destination.mkdir(parents=True, exist_ok=True)
-
     source_root = source if source.is_dir() else source.parent
+    jobs = []
 
     for markdown_file in valid_files:
         relative_directory = markdown_file.parent.relative_to(source_root)
         output_directory = destination / relative_directory
         output_path = output_directory / f"{markdown_file.stem}.pdf"
 
+        if output_path.exists() and not overwrite:
+            print(
+                f"Skipped {markdown_file.name}: output already exists: {output_path}",
+                file=sys.stderr,
+            )
+            skipped += 1
+            continue
+
+        jobs.append((markdown_file, output_directory, output_path))
+
+    if not jobs:
+        print(f"\nCompleted: 0 converted, {skipped} skipped.")
+        return
+
+    check_dependencies()
+    palette, header = load_config(PROJECT_ROOT, theme)
+    destination.mkdir(parents=True, exist_ok=True)
+
+    for markdown_file, output_directory, output_path in jobs:
         print(f"Converting {markdown_file.name}...", flush=True)
 
         try:
@@ -214,6 +230,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--theme", default="dark")
     parser.add_argument("--recursive", action="store_true")
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -222,6 +239,7 @@ def main() -> None:
             args.output.resolve(),
             args.theme,
             args.recursive,
+            args.overwrite,
         )
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(1, f"Error: {exc}\n")

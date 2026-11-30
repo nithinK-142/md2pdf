@@ -47,6 +47,11 @@ from .docker import run
     help="Include Markdown files in subdirectories.",
 )
 @click.option(
+    "--overwrite",
+    is_flag=True,
+    help="Replace existing PDF files.",
+)
+@click.option(
     "--rebuild",
     is_flag=True,
     help="Rebuild the Docker image before converting.",
@@ -56,6 +61,7 @@ def main(
     destination: Path,
     theme: str,
     recursive: bool,
+    overwrite: bool,
     rebuild: bool,
 ) -> None:
     source = source.expanduser().resolve()
@@ -75,6 +81,6 @@ def main(
             raise ValueError(f"Output is not a directory: {destination}")
 
         destination.mkdir(parents=True, exist_ok=True)
-        run(source, destination, theme, rebuild, recursive=recursive)
+        run(source, destination, theme, rebuild, recursive=recursive, overwrite=overwrite)
     except (OSError, RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc

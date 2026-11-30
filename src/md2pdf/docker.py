@@ -49,6 +49,7 @@ def run(
     theme: str,
     rebuild: bool,
     recursive: bool = False,
+    overwrite: bool = False,
 ) -> None:
     collect_markdown(source, recursive)
     _check_docker()
@@ -92,5 +93,7 @@ def run(
 
     if recursive:
         command.append("--recursive")
+    if overwrite:
+        command.append("--overwrite")
 
     _run(command)
