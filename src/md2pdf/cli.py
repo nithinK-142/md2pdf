@@ -1,10 +1,7 @@
 import click
 from pathlib import Path
-from .config import load_config
 from .docker import run
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 @click.command(
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -58,8 +55,6 @@ def main(
     destination = destination.expanduser().resolve()
 
     try:
-        load_config(PROJECT_ROOT, theme)
-
         if destination.exists() and not destination.is_dir():
             raise ValueError(f"Output is not a directory: {destination}")
 
