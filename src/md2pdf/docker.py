@@ -1,12 +1,14 @@
 import os
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 from .worker import collect_markdown
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-IMAGE = "md2pdf:latest"
+PROJECT_VERSION = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+IMAGE = f"md2pdf:{PROJECT_VERSION}"
 
 def _run(command: list[str]) -> None:
     try:
@@ -40,7 +42,11 @@ def _build_image(rebuild: bool) -> None:
     ).returncode == 0
 
     if rebuild or not image_exists:
-        _run(["docker", "build", "--tag", IMAGE, str(PROJECT_ROOT)])
+        command = ["docker", "build"]
+        if rebuild:
+            command.extend(["--pull", "--no-cache"])
+        command.extend(["--tag", IMAGE, str(PROJECT_ROOT)])
+        _run(command)
 
 
 def run(
