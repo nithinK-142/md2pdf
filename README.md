@@ -20,6 +20,8 @@ uv tool install --editable .
 
 Input and output paths can be absolute or relative to the current working directory.
 
+Run `md2pdf --help` for available options.
+
 ### Convert Markdown
 
 Single file:
@@ -98,4 +100,10 @@ md2pdf --input /home/user/input --output /home/user/output --rebuild
 - Tables with many columns may overflow.
 - Inline code over 25 characters in headings is missing from PDF bookmarks.
 
-Run `md2pdf --help` for available options.
+## Tests
+
+Run the test suite using:
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
