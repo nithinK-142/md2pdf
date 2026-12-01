@@ -47,5 +47,8 @@ RUN pip install --no-cache-dir .
 # Copy runtime configuration, LaTeX template and Lua layout
 COPY palette.toml template.tex layout.lua ./
 
+# Run the worker as an unprivileged user by default
+USER 10001:10001
+
 # Start the worker module
 ENTRYPOINT ["python", "-m", "md2pdf.worker"]
