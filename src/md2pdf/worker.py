@@ -4,8 +4,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
-
 from .config import load_config
 
 
@@ -22,6 +22,11 @@ BINARY_SIGNATURES = {
     b"MZ": "Windows executable",
     b"SQLite format 3": "SQLite database",
 }
+
+def log_verbose(message: str, enabled: bool) -> None:
+    if enabled:
+        print(f"[verbose] {message}", file=sys.stderr, flush=True)
+
 
 def collect_markdown(source: Path, recursive: bool = False) -> list[Path]:
     if source.is_file():
@@ -161,24 +166,47 @@ def process_markdown(
     theme: str,
     recursive: bool = False,
     overwrite: bool = False,
+    verbose: bool = False,
 ) -> None:
+    started_at = time.perf_counter()
+
+    log_verbose(f"Input: {source}", verbose)
+    log_verbose(f"Output: {destination}", verbose)
+    log_verbose(f"Theme: {theme}", verbose)
+    log_verbose(
+        f"Recursive: {'enabled' if recursive else 'disabled'}",
+        verbose,
+    )
+    log_verbose(
+        f"Overwrite: {'enabled' if overwrite else 'disabled'}",
+        verbose,
+    )
+
     files = collect_markdown(source, recursive)
+    log_verbose(f"Found {len(files)} Markdown file(s).", verbose)
 
     valid_files = []
     skipped = 0
     converted = 0
 
     for markdown_file in files:
+        log_verbose(f"Validating: {markdown_file}", verbose)
         reason = validate_markdown(markdown_file)
 
         if reason:
             print(f"Skipped {markdown_file.name}: {reason}", file=sys.stderr)
+            log_verbose(f"Validation failed: {reason}", verbose)
             skipped += 1
         else:
             valid_files.append(markdown_file)
+            log_verbose("Validation passed.", verbose)
 
     if not valid_files:
         print(f"\nCompleted: 0 converted, {skipped} skipped.")
+        log_verbose(
+            f"Finished in {time.perf_counter() - started_at:.2f}s.",
+            verbose,
+        )
         return
 
     source_root = source if source.is_dir() else source.parent
@@ -189,39 +217,90 @@ def process_markdown(
         output_directory = destination / relative_directory
         output_path = output_directory / f"{markdown_file.stem}.pdf"
 
+        log_verbose(
+            f"Output mapping: {markdown_file} -> {output_path}",
+            verbose,
+        )
+
         if output_path.exists() and not overwrite:
             print(
                 f"Skipped {markdown_file.name}: output already exists: {output_path}",
                 file=sys.stderr,
             )
+            log_verbose(
+                "Existing output skipped. Use --overwrite to replace it.",
+                verbose,
+            )
             skipped += 1
             continue
 
+        if output_path.exists():
+            log_verbose("Existing output will be replaced.", verbose)
+
         jobs.append((markdown_file, output_directory, output_path))
+
+    log_verbose(f"Queued {len(jobs)} file(s) for conversion.", verbose)
 
     if not jobs:
         print(f"\nCompleted: 0 converted, {skipped} skipped.")
+        log_verbose(
+            f"Finished in {time.perf_counter() - started_at:.2f}s.",
+            verbose,
+        )
         return
 
+    log_verbose("Checking dependencies: pandoc, xelatex", verbose)
     check_dependencies()
+
+    log_verbose(f"Loading configuration for theme: {theme}", verbose)
     palette, header = load_config(PROJECT_ROOT, theme)
+
+    log_verbose(f"Creating output directory: {destination}", verbose)
     destination.mkdir(parents=True, exist_ok=True)
 
     for markdown_file, output_directory, output_path in jobs:
         print(f"Converting {markdown_file.name}...", flush=True)
 
+        log_verbose(f"Source: {markdown_file}", verbose)
+        log_verbose(f"Target: {output_path}", verbose)
+        log_verbose("Starting Pandoc with XeLaTeX.", verbose)
+
+        conversion_started = time.perf_counter()
+
         try:
             output_directory.mkdir(parents=True, exist_ok=True)
-            render_pdf(markdown_file, output_directory, palette, header)
+            render_pdf(
+                markdown_file,
+                output_directory,
+                palette,
+                header,
+            )
 
             print(f"Created {output_path}", flush=True)
             converted += 1
+
+            log_verbose(
+                f"Conversion completed in "
+                f"{time.perf_counter() - conversion_started:.2f}s.",
+                verbose,
+            )
 
         except RuntimeError as exc:
             print(f"Skipped {markdown_file.name}:\n{exc}", file=sys.stderr)
             skipped += 1
 
+            log_verbose(
+                f"Conversion failed after "
+                f"{time.perf_counter() - conversion_started:.2f}s.",
+                verbose,
+            )
+
     print(f"\nCompleted: {converted} converted, {skipped} skipped.")
+
+    log_verbose(
+        f"Total execution time: {time.perf_counter() - started_at:.2f}s.",
+        verbose,
+    )
 
 
 def main() -> None:
@@ -231,6 +310,7 @@ def main() -> None:
     parser.add_argument("--theme", default="dark")
     parser.add_argument("--recursive", action="store_true")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -240,10 +320,11 @@ def main() -> None:
             args.theme,
             args.recursive,
             args.overwrite,
+            args.verbose,
         )
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

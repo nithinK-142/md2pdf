@@ -52,6 +52,11 @@ from .docker import run
     help="Replace existing PDF files.",
 )
 @click.option(
+    "--verbose",
+    is_flag=True,
+    help="Show detailed conversion information.",
+)
+@click.option(
     "--rebuild",
     is_flag=True,
     help="Rebuild the Docker image before converting.",
@@ -62,6 +67,7 @@ def main(
     theme: str,
     recursive: bool,
     overwrite: bool,
+    verbose: bool,
     rebuild: bool,
 ) -> None:
     source = source.expanduser().resolve()
@@ -81,6 +87,14 @@ def main(
             raise ValueError(f"Output is not a directory: {destination}")
 
         destination.mkdir(parents=True, exist_ok=True)
-        run(source, destination, theme, rebuild, recursive=recursive, overwrite=overwrite)
+        run(
+            source,
+            destination,
+            theme,
+            rebuild,
+            recursive=recursive,
+            overwrite=overwrite,
+            verbose=verbose,
+        )
     except (OSError, RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc

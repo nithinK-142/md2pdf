@@ -50,6 +50,7 @@ def run(
     rebuild: bool,
     recursive: bool = False,
     overwrite: bool = False,
+    verbose: bool = False,
 ) -> None:
     collect_markdown(source, recursive)
     _check_docker()
@@ -95,5 +96,7 @@ def run(
         command.append("--recursive")
     if overwrite:
         command.append("--overwrite")
+    if verbose:
+        command.append("--verbose")
 
     _run(command)
